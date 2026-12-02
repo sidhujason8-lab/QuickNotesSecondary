@@ -1,13 +1,13 @@
 # Constraints checked by endpoint-gen at startup (see check_compatibility).
 #
-# binary: a semver requirement on the endpoint-gen binary itself. "1.10.1" is
-#   a caret range, so any 1.x >= 1.10.1 satisfies it.
+# binary: a semver requirement on the endpoint-gen binary itself. "1.16.0" is
+#   a caret range, so any 1.x >= 1.16.0 satisfies it.
 # libs:   the concrete endpoint-libs version this repo builds against. It must
-#   satisfy the requirement the binary was compiled with (endpoint-gen 1.14+
-#   requires ^3). Keep it in sync with the resolved Cargo graph.
+#   satisfy the requirement the binary was compiled with (endpoint-gen 1.16+
+#   requires ^4). Keep it in sync with the resolved Cargo graph.
 
 [binary]
-version = "1.14.0"
+version = "1.16.0"
 
 [libs]
-version = "3.4.4"
+version = "4.4.0"

@@ -16,7 +16,7 @@ RUN apt-get update \
 
 WORKDIR /app
 
-COPY --from=builder /app/target/release/quicknotes-api /usr/local/bin/quicknotes-api
+COPY --from=builder /app/target/release/notes123-api /usr/local/bin/notes123-api
 
 ENV BIND_ADDRESS=0.0.0.0
 ENV PORT=8080
@@ -25,4 +25,4 @@ EXPOSE 8080
 
 USER 10001:10001
 
-ENTRYPOINT ["/usr/local/bin/quicknotes-api"]
+ENTRYPOINT ["/usr/local/bin/notes123-api"]

@@ -1,16 +1,15 @@
 [package]
-name = "quicknotes-api"
+name = "notes123-api"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [dependencies]
 async-trait = "^0.1"
-endpoint-libs = { version = "^3", features = ["ws", "ws-http1"] }
-eyre = "^0.6"
-nago-rustls = "^0.2"
-nago-wss = "0.3"
-nagoya = { version = "^0.1", features = ["reactor"] }
+endpoint-libs = { version = "^4.4", features = ["ws"] }
+nago-rustls = "^0.2.3"
+nago-wss = "^0.3.3"
+nagoya = { version = "^0.1.28", features = ["reactor"] }
 num-derive = "^0.5"
 num-traits = "^0.2"
 psc-nanoid = "^3.2"

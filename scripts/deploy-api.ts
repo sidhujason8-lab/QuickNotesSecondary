@@ -37,7 +37,7 @@ const command = [
   "--remote-only",
 ];
 
-console.log("QuickNotes API deployment plan");
+console.log("123notes.now API deployment plan");
 console.log(`  Fly app:     ${app}`);
 console.log(`  Region:      ${region}`);
 console.log("  HTTP port:   8080");
@@ -45,7 +45,7 @@ console.log("  Health path: /healthz");
 console.log("  Config:      fly.toml");
 console.log("  Dockerfile:  Dockerfile");
 console.log("  Build:       remote (Fly builder)");
-console.log("  Runtime configuration: PORT, BIND_ADDRESS, QUICKNOTES_OWNER_TOKEN (required Fly secret), CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_AI_GATEWAY_NAME, CLOUDFLARE_WEBSOCKET_URL");
+console.log("  Runtime configuration: PORT, BIND_ADDRESS, NOTES123_OWNER_TOKEN (required Fly secret), CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_AI_GATEWAY_NAME, CLOUDFLARE_WEBSOCKET_URL");
 console.log("  Secrets are not read or printed by this script.");
 
 if (dryRun) {

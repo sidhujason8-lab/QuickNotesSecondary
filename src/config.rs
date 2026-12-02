@@ -34,7 +34,7 @@ impl Config {
         Ok(Self {
             bind_address: env::var("BIND_ADDRESS").unwrap_or_else(|_| "0.0.0.0".to_string()),
             port,
-            owner_access_token: optional_env("QUICKNOTES_OWNER_TOKEN"),
+            owner_access_token: optional_env("NOTES123_OWNER_TOKEN"),
             cloudflare_account_id: optional_env("CLOUDFLARE_ACCOUNT_ID"),
             cloudflare_gateway_name: optional_env("CLOUDFLARE_AI_GATEWAY_NAME"),
             cloudflare_websocket_url: optional_env("CLOUDFLARE_WEBSOCKET_URL"),

@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
+use endpoint_libs::eyre;
 use endpoint_libs::libs::ws::{
     BoxedStream, MessageStream, NagoWssUpgrader, RawStream, StreamError, UpgradeEvent,
     WebsocketServer, WsMessage, WsServerConfig, WsUpgrader,
@@ -108,14 +109,14 @@ impl Drop for SessionSlot {
 }
 
 pub fn install(server: &mut WebsocketServer, trust_fly_proxy: bool) {
-    server.set_upgrader(Arc::new(QuickNotesUpgrader::new(
+    server.set_upgrader(Arc::new(Notes123Upgrader::new(
         MAX_CONCURRENT_SESSIONS,
         Duration::from_secs(SESSION_TIMEOUT_SECONDS),
         trust_fly_proxy,
     )));
 }
 
-pub struct QuickNotesUpgrader {
+pub struct Notes123Upgrader {
     rate_limiter: Arc<ConnectionRateLimiter>,
     active_sessions: Arc<Mutex<usize>>,
     max_sessions: usize,
@@ -123,7 +124,7 @@ pub struct QuickNotesUpgrader {
     trust_fly_proxy: bool,
 }
 
-impl QuickNotesUpgrader {
+impl Notes123Upgrader {
     pub fn new(max_sessions: usize, max_session_duration: Duration, trust_fly_proxy: bool) -> Self {
         Self {
             rate_limiter: Arc::new(ConnectionRateLimiter::new()),
@@ -136,7 +137,7 @@ impl QuickNotesUpgrader {
 }
 
 #[async_trait(?Send)]
-impl WsUpgrader for QuickNotesUpgrader {
+impl WsUpgrader for Notes123Upgrader {
     async fn upgrade_stream(
         &self,
         mut stream: BoxedStream,
@@ -265,7 +266,7 @@ mod tests {
     };
 
     use super::{
-        ConnectionRateLimiter, MAX_CONNECTION_ATTEMPTS_PER_WINDOW, QuickNotesUpgrader, client_ip,
+        ConnectionRateLimiter, MAX_CONNECTION_ATTEMPTS_PER_WINDOW, Notes123Upgrader, client_ip,
         owner_access_is_configured,
     };
 
@@ -357,7 +358,7 @@ mod tests {
     #[test]
     fn concurrent_session_limit_rejects_excess_and_releases_on_drop() {
         nagoya::block_on(async {
-            let upgrader = QuickNotesUpgrader::new(1, Duration::from_secs(60), false);
+            let upgrader = Notes123Upgrader::new(1, Duration::from_secs(60), false);
             let config = WsServerConfig {
                 handshake_timeout: None,
                 ..WsServerConfig::default()

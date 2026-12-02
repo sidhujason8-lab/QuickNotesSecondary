@@ -1,5 +1,5 @@
 {
-  "name": "quick-notes-api",
+  "name": "notes123-api",
   "private": true,
   "type": "module",
   "packageManager": "bun@1.4.4",

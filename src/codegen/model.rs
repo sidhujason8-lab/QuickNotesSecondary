@@ -25,7 +25,7 @@ use std::net::IpAddr;
     Hash,
 )]
 pub enum UserRole {
-    /// Unauthenticated
+    #[doc = "Unauthenticated"]
     Public = 0,
 }
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -68,237 +68,7 @@ impl EnumEndpoint {
 }
 
 /// JSON-serialized shared struct/enum definitions referenced by endpoint schemas.
-pub const TYPE_DEFINITIONS: &'static str = r#"[
-  {
-    "Struct": {
-      "name": "TranscriptEvent",
-      "fields": [
-        {
-          "name": "text",
-          "ty": "String"
-        },
-        {
-          "name": "is_final",
-          "ty": "Boolean"
-        }
-      ]
-    }
-  },
-  {
-    "Enum": {
-      "name": "UserRole",
-      "variants": [
-        {
-          "name": "Public",
-          "description": "Unauthenticated",
-          "value": 0
-        }
-      ]
-    }
-  },
-  {
-    "Enum": {
-      "name": "ErrorCode",
-      "variants": [
-        {
-          "name": "BadRequest",
-          "description": "Bad request",
-          "value": 100400
-        },
-        {
-          "name": "Unauthorized",
-          "description": "Authentication is required",
-          "value": 100401
-        },
-        {
-          "name": "PaymentRequired",
-          "description": "Payment is required",
-          "value": 100402
-        },
-        {
-          "name": "Forbidden",
-          "description": "Access is forbidden",
-          "value": 100403
-        },
-        {
-          "name": "NotFound",
-          "description": "Resource was not found",
-          "value": 100404
-        },
-        {
-          "name": "MethodNotAllowed",
-          "description": "Method is not allowed",
-          "value": 100405
-        },
-        {
-          "name": "NotAcceptable",
-          "description": "Response format is not acceptable",
-          "value": 100406
-        },
-        {
-          "name": "ProxyAuthenticationRequired",
-          "description": "Proxy authentication is required",
-          "value": 100407
-        },
-        {
-          "name": "RequestTimeout",
-          "description": "Request timed out",
-          "value": 100408
-        },
-        {
-          "name": "Conflict",
-          "description": "Request conflicts with current state",
-          "value": 100409
-        },
-        {
-          "name": "Gone",
-          "description": "Resource is gone",
-          "value": 100410
-        },
-        {
-          "name": "LengthRequired",
-          "description": "Content length is required",
-          "value": 100411
-        },
-        {
-          "name": "PreconditionFailed",
-          "description": "Precondition failed",
-          "value": 100412
-        },
-        {
-          "name": "PayloadTooLarge",
-          "description": "Payload is too large",
-          "value": 100413
-        },
-        {
-          "name": "UriTooLong",
-          "description": "URI is too long",
-          "value": 100414
-        },
-        {
-          "name": "UnsupportedMediaType",
-          "description": "Media type is unsupported",
-          "value": 100415
-        },
-        {
-          "name": "RangeNotSatisfiable",
-          "description": "Requested range cannot be satisfied",
-          "value": 100416
-        },
-        {
-          "name": "ExpectationFailed",
-          "description": "Expectation failed",
-          "value": 100417
-        },
-        {
-          "name": "ImATeapot",
-          "description": "I'm a teapot",
-          "value": 100418
-        },
-        {
-          "name": "MisdirectedRequest",
-          "description": "Request was misdirected",
-          "value": 100421
-        },
-        {
-          "name": "UnprocessableEntity",
-          "description": "Entity could not be processed",
-          "value": 100422
-        },
-        {
-          "name": "Locked",
-          "description": "Resource is locked",
-          "value": 100423
-        },
-        {
-          "name": "FailedDependency",
-          "description": "Dependency failed",
-          "value": 100424
-        },
-        {
-          "name": "UpgradeRequired",
-          "description": "Request must be upgraded",
-          "value": 100426
-        },
-        {
-          "name": "PreconditionRequired",
-          "description": "Precondition is required",
-          "value": 100428
-        },
-        {
-          "name": "TooManyRequests",
-          "description": "Too many requests",
-          "value": 100429
-        },
-        {
-          "name": "RequestHeaderFieldsTooLarge",
-          "description": "Request header fields are too large",
-          "value": 100431
-        },
-        {
-          "name": "UnavailableForLegalReasons",
-          "description": "Unavailable for legal reasons",
-          "value": 100451
-        },
-        {
-          "name": "InternalError",
-          "description": "Internal server error",
-          "value": 100500
-        },
-        {
-          "name": "NotImplemented",
-          "description": "Endpoint is not implemented",
-          "value": 100501
-        },
-        {
-          "name": "BadGateway",
-          "description": "Bad gateway",
-          "value": 100502
-        },
-        {
-          "name": "ServiceUnavailable",
-          "description": "Service is unavailable",
-          "value": 100503
-        },
-        {
-          "name": "GatewayTimeout",
-          "description": "Gateway timed out",
-          "value": 100504
-        },
-        {
-          "name": "HttpVersionNotSupported",
-          "description": "HTTP version is not supported",
-          "value": 100505
-        },
-        {
-          "name": "VariantAlsoNegotiates",
-          "description": "Content negotiation variant problem",
-          "value": 100506
-        },
-        {
-          "name": "InsufficientStorage",
-          "description": "Insufficient storage",
-          "value": 100507
-        },
-        {
-          "name": "LoopDetected",
-          "description": "Loop was detected",
-          "value": 100508
-        },
-        {
-          "name": "NotExtended",
-          "description": "Request must be extended",
-          "value": 100510
-        },
-        {
-          "name": "NetworkAuthenticationRequired",
-          "description": "Network authentication is required",
-          "value": 100511
-        }
-      ]
-    }
-  }
-]"#;
+pub const TYPE_DEFINITIONS: &'static str = "[\n  {\n    \"Struct\": {\n      \"name\": \"TranscriptEvent\",\n      \"fields\": [\n        {\n          \"name\": \"text\",\n          \"ty\": \"String\"\n        },\n        {\n          \"name\": \"is_final\",\n          \"ty\": \"Boolean\"\n        }\n      ]\n    }\n  },\n  {\n    \"Enum\": {\n      \"name\": \"UserRole\",\n      \"variants\": [\n        {\n          \"name\": \"Public\",\n          \"description\": \"Unauthenticated\",\n          \"value\": 0\n        }\n      ]\n    }\n  },\n  {\n    \"Enum\": {\n      \"name\": \"ErrorCode\",\n      \"variants\": [\n        {\n          \"name\": \"BadRequest\",\n          \"description\": \"Bad request\",\n          \"value\": 100400\n        },\n        {\n          \"name\": \"Unauthorized\",\n          \"description\": \"Authentication is required\",\n          \"value\": 100401\n        },\n        {\n          \"name\": \"PaymentRequired\",\n          \"description\": \"Payment is required\",\n          \"value\": 100402\n        },\n        {\n          \"name\": \"Forbidden\",\n          \"description\": \"Access is forbidden\",\n          \"value\": 100403\n        },\n        {\n          \"name\": \"NotFound\",\n          \"description\": \"Resource was not found\",\n          \"value\": 100404\n        },\n        {\n          \"name\": \"MethodNotAllowed\",\n          \"description\": \"Method is not allowed\",\n          \"value\": 100405\n        },\n        {\n          \"name\": \"NotAcceptable\",\n          \"description\": \"Response format is not acceptable\",\n          \"value\": 100406\n        },\n        {\n          \"name\": \"ProxyAuthenticationRequired\",\n          \"description\": \"Proxy authentication is required\",\n          \"value\": 100407\n        },\n        {\n          \"name\": \"RequestTimeout\",\n          \"description\": \"Request timed out\",\n          \"value\": 100408\n        },\n        {\n          \"name\": \"Conflict\",\n          \"description\": \"Request conflicts with current state\",\n          \"value\": 100409\n        },\n        {\n          \"name\": \"Gone\",\n          \"description\": \"Resource is gone\",\n          \"value\": 100410\n        },\n        {\n          \"name\": \"LengthRequired\",\n          \"description\": \"Content length is required\",\n          \"value\": 100411\n        },\n        {\n          \"name\": \"PreconditionFailed\",\n          \"description\": \"Precondition failed\",\n          \"value\": 100412\n        },\n        {\n          \"name\": \"PayloadTooLarge\",\n          \"description\": \"Payload is too large\",\n          \"value\": 100413\n        },\n        {\n          \"name\": \"UriTooLong\",\n          \"description\": \"URI is too long\",\n          \"value\": 100414\n        },\n        {\n          \"name\": \"UnsupportedMediaType\",\n          \"description\": \"Media type is unsupported\",\n          \"value\": 100415\n        },\n        {\n          \"name\": \"RangeNotSatisfiable\",\n          \"description\": \"Requested range cannot be satisfied\",\n          \"value\": 100416\n        },\n        {\n          \"name\": \"ExpectationFailed\",\n          \"description\": \"Expectation failed\",\n          \"value\": 100417\n        },\n        {\n          \"name\": \"ImATeapot\",\n          \"description\": \"I'm a teapot\",\n          \"value\": 100418\n        },\n        {\n          \"name\": \"MisdirectedRequest\",\n          \"description\": \"Request was misdirected\",\n          \"value\": 100421\n        },\n        {\n          \"name\": \"UnprocessableEntity\",\n          \"description\": \"Entity could not be processed\",\n          \"value\": 100422\n        },\n        {\n          \"name\": \"Locked\",\n          \"description\": \"Resource is locked\",\n          \"value\": 100423\n        },\n        {\n          \"name\": \"FailedDependency\",\n          \"description\": \"Dependency failed\",\n          \"value\": 100424\n        },\n        {\n          \"name\": \"UpgradeRequired\",\n          \"description\": \"Request must be upgraded\",\n          \"value\": 100426\n        },\n        {\n          \"name\": \"PreconditionRequired\",\n          \"description\": \"Precondition is required\",\n          \"value\": 100428\n        },\n        {\n          \"name\": \"TooManyRequests\",\n          \"description\": \"Too many requests\",\n          \"value\": 100429\n        },\n        {\n          \"name\": \"RequestHeaderFieldsTooLarge\",\n          \"description\": \"Request header fields are too large\",\n          \"value\": 100431\n        },\n        {\n          \"name\": \"UnavailableForLegalReasons\",\n          \"description\": \"Unavailable for legal reasons\",\n          \"value\": 100451\n        },\n        {\n          \"name\": \"InternalError\",\n          \"description\": \"Internal server error\",\n          \"value\": 100500\n        },\n        {\n          \"name\": \"NotImplemented\",\n          \"description\": \"Endpoint is not implemented\",\n          \"value\": 100501\n        },\n        {\n          \"name\": \"BadGateway\",\n          \"description\": \"Bad gateway\",\n          \"value\": 100502\n        },\n        {\n          \"name\": \"ServiceUnavailable\",\n          \"description\": \"Service is unavailable\",\n          \"value\": 100503\n        },\n        {\n          \"name\": \"GatewayTimeout\",\n          \"description\": \"Gateway timed out\",\n          \"value\": 100504\n        },\n        {\n          \"name\": \"HttpVersionNotSupported\",\n          \"description\": \"HTTP version is not supported\",\n          \"value\": 100505\n        },\n        {\n          \"name\": \"VariantAlsoNegotiates\",\n          \"description\": \"Content negotiation variant problem\",\n          \"value\": 100506\n        },\n        {\n          \"name\": \"InsufficientStorage\",\n          \"description\": \"Insufficient storage\",\n          \"value\": 100507\n        },\n        {\n          \"name\": \"LoopDetected\",\n          \"description\": \"Loop was detected\",\n          \"value\": 100508\n        },\n        {\n          \"name\": \"NotExtended\",\n          \"description\": \"Request must be extended\",\n          \"value\": 100510\n        },\n        {\n          \"name\": \"NetworkAuthenticationRequired\",\n          \"description\": \"Network authentication is required\",\n          \"value\": 100511\n        }\n      ]\n    }\n  }\n]";
 
 /// Builds the type registry over all shared definitions, for use with
 /// `WebsocketServer::enable_mcp()`.
@@ -326,83 +96,83 @@ pub fn type_registry() -> endpoint_libs::model::TypeRegistry {
     Hash,
 )]
 pub enum EnumErrorCode {
-    /// Bad request
+    #[doc = "Bad request"]
     BadRequest = 100400,
-    /// Authentication is required
+    #[doc = "Authentication is required"]
     Unauthorized = 100401,
-    /// Payment is required
+    #[doc = "Payment is required"]
     PaymentRequired = 100402,
-    /// Access is forbidden
+    #[doc = "Access is forbidden"]
     Forbidden = 100403,
-    /// Resource was not found
+    #[doc = "Resource was not found"]
     NotFound = 100404,
-    /// Method is not allowed
+    #[doc = "Method is not allowed"]
     MethodNotAllowed = 100405,
-    /// Response format is not acceptable
+    #[doc = "Response format is not acceptable"]
     NotAcceptable = 100406,
-    /// Proxy authentication is required
+    #[doc = "Proxy authentication is required"]
     ProxyAuthenticationRequired = 100407,
-    /// Request timed out
+    #[doc = "Request timed out"]
     RequestTimeout = 100408,
-    /// Request conflicts with current state
+    #[doc = "Request conflicts with current state"]
     Conflict = 100409,
-    /// Resource is gone
+    #[doc = "Resource is gone"]
     Gone = 100410,
-    /// Content length is required
+    #[doc = "Content length is required"]
     LengthRequired = 100411,
-    /// Precondition failed
+    #[doc = "Precondition failed"]
     PreconditionFailed = 100412,
-    /// Payload is too large
+    #[doc = "Payload is too large"]
     PayloadTooLarge = 100413,
-    /// URI is too long
+    #[doc = "URI is too long"]
     UriTooLong = 100414,
-    /// Media type is unsupported
+    #[doc = "Media type is unsupported"]
     UnsupportedMediaType = 100415,
-    /// Requested range cannot be satisfied
+    #[doc = "Requested range cannot be satisfied"]
     RangeNotSatisfiable = 100416,
-    /// Expectation failed
+    #[doc = "Expectation failed"]
     ExpectationFailed = 100417,
-    /// I'm a teapot
+    #[doc = "I'm a teapot"]
     ImATeapot = 100418,
-    /// Request was misdirected
+    #[doc = "Request was misdirected"]
     MisdirectedRequest = 100421,
-    /// Entity could not be processed
+    #[doc = "Entity could not be processed"]
     UnprocessableEntity = 100422,
-    /// Resource is locked
+    #[doc = "Resource is locked"]
     Locked = 100423,
-    /// Dependency failed
+    #[doc = "Dependency failed"]
     FailedDependency = 100424,
-    /// Request must be upgraded
+    #[doc = "Request must be upgraded"]
     UpgradeRequired = 100426,
-    /// Precondition is required
+    #[doc = "Precondition is required"]
     PreconditionRequired = 100428,
-    /// Too many requests
+    #[doc = "Too many requests"]
     TooManyRequests = 100429,
-    /// Request header fields are too large
+    #[doc = "Request header fields are too large"]
     RequestHeaderFieldsTooLarge = 100431,
-    /// Unavailable for legal reasons
+    #[doc = "Unavailable for legal reasons"]
     UnavailableForLegalReasons = 100451,
-    /// Internal server error
+    #[doc = "Internal server error"]
     InternalError = 100500,
-    /// Endpoint is not implemented
+    #[doc = "Endpoint is not implemented"]
     NotImplemented = 100501,
-    /// Bad gateway
+    #[doc = "Bad gateway"]
     BadGateway = 100502,
-    /// Service is unavailable
+    #[doc = "Service is unavailable"]
     ServiceUnavailable = 100503,
-    /// Gateway timed out
+    #[doc = "Gateway timed out"]
     GatewayTimeout = 100504,
-    /// HTTP version is not supported
+    #[doc = "HTTP version is not supported"]
     HttpVersionNotSupported = 100505,
-    /// Content negotiation variant problem
+    #[doc = "Content negotiation variant problem"]
     VariantAlsoNegotiates = 100506,
-    /// Insufficient storage
+    #[doc = "Insufficient storage"]
     InsufficientStorage = 100507,
-    /// Loop was detected
+    #[doc = "Loop was detected"]
     LoopDetected = 100508,
-    /// Request must be extended
+    #[doc = "Request must be extended"]
     NotExtended = 100510,
-    /// Network authentication is required
+    #[doc = "Network authentication is required"]
     NetworkAuthenticationRequired = 100511,
 }
 
@@ -446,37 +216,7 @@ impl WsRequest for StartTranscriptionRequest {
     type Response = StartTranscriptionResponse;
     const METHOD_ID: u32 = 10001;
     const ROLES: &[u32] = &[0];
-    const SCHEMA: &'static str = r#"{
-  "name": "StartTranscription",
-  "code": 10001,
-  "parameters": [
-    {
-      "name": "owner_token",
-      "ty": "String"
-    },
-    {
-      "name": "cloudflare_token",
-      "ty": "String"
-    }
-  ],
-  "returns": [
-    {
-      "name": "started",
-      "ty": "Boolean"
-    }
-  ],
-  "stream_response": {
-    "StructTable": {
-      "struct_ref": "TranscriptEvent"
-    }
-  },
-  "description": "Authenticate with the owner access token and Cloudflare token, open an upstream live transcription session, and stream TranscriptEvent frames as speech is recognized.",
-  "json_schema": null,
-  "roles": [
-    "UserRole::Public"
-  ],
-  "errors": []
-}"#;
+    const SCHEMA: &'static str = "{\n  \"name\": \"StartTranscription\",\n  \"code\": 10001,\n  \"parameters\": [\n    {\n      \"name\": \"owner_token\",\n      \"ty\": \"String\"\n    },\n    {\n      \"name\": \"cloudflare_token\",\n      \"ty\": \"String\"\n    }\n  ],\n  \"returns\": [\n    {\n      \"name\": \"started\",\n      \"ty\": \"Boolean\"\n    }\n  ],\n  \"stream_response\": {\n    \"StructTable\": {\n      \"struct_ref\": \"TranscriptEvent\"\n    }\n  },\n  \"description\": \"Authenticate with the owner access token and Cloudflare token, open an upstream live transcription session, and stream TranscriptEvent frames as speech is recognized.\",\n  \"json_schema\": null,\n  \"roles\": [\n    \"UserRole::Public\"\n  ],\n  \"errors\": []\n}";
 }
 impl WsResponse for StartTranscriptionResponse {
     type Request = StartTranscriptionRequest;
@@ -486,29 +226,7 @@ impl WsRequest for SendAudioRequest {
     type Response = SendAudioResponse;
     const METHOD_ID: u32 = 10002;
     const ROLES: &[u32] = &[0];
-    const SCHEMA: &'static str = r#"{
-  "name": "SendAudio",
-  "code": 10002,
-  "parameters": [
-    {
-      "name": "pcm",
-      "ty": "Bytea"
-    }
-  ],
-  "returns": [
-    {
-      "name": "accepted",
-      "ty": "Boolean"
-    }
-  ],
-  "stream_response": null,
-  "description": "Send a chunk of 16 kHz mono signed 16-bit little-endian PCM audio bytes to the active transcription session.",
-  "json_schema": null,
-  "roles": [
-    "UserRole::Public"
-  ],
-  "errors": []
-}"#;
+    const SCHEMA: &'static str = "{\n  \"name\": \"SendAudio\",\n  \"code\": 10002,\n  \"parameters\": [\n    {\n      \"name\": \"pcm\",\n      \"ty\": \"Bytea\"\n    }\n  ],\n  \"returns\": [\n    {\n      \"name\": \"accepted\",\n      \"ty\": \"Boolean\"\n    }\n  ],\n  \"stream_response\": null,\n  \"description\": \"Send a chunk of 16 kHz mono signed 16-bit little-endian PCM audio bytes to the active transcription session.\",\n  \"json_schema\": null,\n  \"roles\": [\n    \"UserRole::Public\"\n  ],\n  \"errors\": []\n}";
 }
 impl WsResponse for SendAudioResponse {
     type Request = SendAudioRequest;
@@ -518,24 +236,7 @@ impl WsRequest for StopTranscriptionRequest {
     type Response = StopTranscriptionResponse;
     const METHOD_ID: u32 = 10003;
     const ROLES: &[u32] = &[0];
-    const SCHEMA: &'static str = r#"{
-  "name": "StopTranscription",
-  "code": 10003,
-  "parameters": [],
-  "returns": [
-    {
-      "name": "stopped",
-      "ty": "Boolean"
-    }
-  ],
-  "stream_response": null,
-  "description": "Stop the active transcription session and close the upstream transcription stream.",
-  "json_schema": null,
-  "roles": [
-    "UserRole::Public"
-  ],
-  "errors": []
-}"#;
+    const SCHEMA: &'static str = "{\n  \"name\": \"StopTranscription\",\n  \"code\": 10003,\n  \"parameters\": [],\n  \"returns\": [\n    {\n      \"name\": \"stopped\",\n      \"ty\": \"Boolean\"\n    }\n  ],\n  \"stream_response\": null,\n  \"description\": \"Stop the active transcription session and close the upstream transcription stream.\",\n  \"json_schema\": null,\n  \"roles\": [\n    \"UserRole::Public\"\n  ],\n  \"errors\": []\n}";
 }
 impl WsResponse for StopTranscriptionResponse {
     type Request = StopTranscriptionRequest;

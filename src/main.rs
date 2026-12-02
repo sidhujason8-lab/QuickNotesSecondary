@@ -10,10 +10,12 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
+use endpoint_libs::eyre::{self, Result};
 use endpoint_libs::libs::toolbox::ArcToolbox;
 use endpoint_libs::libs::ws::mcp::McpServerInfo;
-use endpoint_libs::libs::ws::{AuthController, WebsocketServer, WsConnection, WsServerConfig};
-use eyre::Result;
+use endpoint_libs::libs::ws::{
+    AuthController, AuthReply, WebsocketServer, WsConnection, WsServerConfig,
+};
 
 use crate::codegen::model::{UserRole, type_registry};
 use crate::config::{Config, SESSION_TIMEOUT_SECONDS, START_MESSAGE_TIMEOUT_SECONDS};
@@ -22,20 +24,20 @@ use crate::session::SessionRegistry;
 struct PublicAuthController;
 
 impl AuthController for PublicAuthController {
-    fn auth(
+    fn auth_reply(
         self: Arc<Self>,
         _toolbox: &ArcToolbox,
         _header: String,
         conn: Arc<WsConnection>,
-    ) -> Pin<Box<dyn Future<Output = Result<()>> + 'static>> {
+    ) -> Pin<Box<dyn Future<Output = Result<AuthReply>> + 'static>> {
         conn.set_roles(Arc::new(vec![UserRole::Public as u32]));
-        Box::pin(async move { Ok(()) })
+        Box::pin(async move { Ok(AuthReply::Accepted(None)) })
     }
 }
 
 pub(crate) fn build_server(config: Arc<Config>, trust_fly_proxy: bool) -> Result<WebsocketServer> {
     let ws_config = WsServerConfig {
-        name: "quicknotes-api".to_string(),
+        name: "notes123-api".to_string(),
         address: config.socket_address(),
         request_timeout: Some(Duration::from_secs(START_MESSAGE_TIMEOUT_SECONDS)),
         idle_timeout: Some(Duration::from_secs(SESSION_TIMEOUT_SECONDS)),
@@ -52,7 +54,7 @@ pub(crate) fn build_server(config: Arc<Config>, trust_fly_proxy: bool) -> Result
     server.enable_mcp(
         &type_registry(),
         McpServerInfo {
-            name: "quicknotes-api".into(),
+            name: "notes123-api".into(),
             version: env!("CARGO_PKG_VERSION").into(),
         },
     )?;
@@ -72,11 +74,9 @@ fn main() -> Result<()> {
         .map_err(|error| eyre::eyre!("invalid bind address: {error}"))?;
     let trust_fly_proxy = std::env::var_os("FLY_APP_NAME").is_some();
 
-    nagoya::block_on(async move {
-        let server = build_server(Arc::new(config), trust_fly_proxy)?;
-        println!("QuickNotes API listening on {address}");
-        server.listen()
-    })
+    let server = build_server(Arc::new(config), trust_fly_proxy)?;
+    println!("123notes.now API listening on {address}");
+    server.listen()
 }
 
 #[cfg(test)]

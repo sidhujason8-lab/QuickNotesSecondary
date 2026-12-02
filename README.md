@@ -1,6 +1,6 @@
-# QuickNotesSecondary
+# 123notes.now API
 
-The QuickNotes voice service: a stateless Rust WebSocket RPC server built on `endpoint-libs`, `nagoya`, and `nago-wss` for Fly.io. It accepts transcription sessions from the QuickNotes browser app ([QuickNotesProtoType](https://github.com/sidhujason8-lab/QuickNotesProtoType)), opens a Cloudflare AI Gateway real-time WebSocket to Deepgram Nova-3, and relays 16 kHz mono PCM audio and interim/final `TranscriptEvent` stream frames. It has no notes database and no note endpoints; notes stay in the browser.
+The 123notes.now voice service (`notes123-api`): a stateless Rust WebSocket RPC server built on `endpoint-libs`, `nagoya`, and `nago-wss` for Fly.io. It accepts transcription sessions from the 123notes.now browser app, opens a Cloudflare AI Gateway real-time WebSocket to Deepgram Nova-3, and relays 16 kHz mono PCM audio and interim/final `TranscriptEvent` stream frames. It has no notes database and no note endpoints; notes stay in the browser.
 
 ## WebSocket RPC protocol
 
@@ -10,7 +10,7 @@ Clients connect over WebSocket and invoke the three generated RPC endpoints (als
    - Request: `{ "ownerToken": "<string>", "cloudflareToken": "<string>" }`
    - Response: `{ "started": true }`
    - Stream frames: `TranscriptEvent` (`{ "text": "<string>", "isFinal": <bool> }`) emitted for each interim and final Deepgram result on that connection.
-   - Validates `ownerToken` in constant time against `QUICKNOTES_OWNER_TOKEN` (must be at least 32 characters), opens the upstream `wss://` connection to Cloudflare AI Gateway with `cf-aig-authorization` and `cf-aig-collect-log-payload: false`, and starts streaming transcripts.
+   - Validates `ownerToken` in constant time against `NOTES123_OWNER_TOKEN` (must be at least 32 characters), opens the upstream `wss://` connection to Cloudflare AI Gateway with `cf-aig-authorization` and `cf-aig-collect-log-payload: false`, and starts streaming transcripts.
 
 2. `SendAudio` (method `10002`)
    - Request: `{ "pcm": [<u8>, ...] }` (16 kHz mono signed 16-bit little-endian PCM, up to 64 KiB per frame)
@@ -35,7 +35,7 @@ The service listens on `BIND_ADDRESS:PORT` (`0.0.0.0:8080` by default). `Cargo.l
 
 ## Voice service configuration
 
-The backend requires an owner access token before it will accept a transcription session. Generate a random value of at least 32 characters locally and configure it as the Fly secret `QUICKNOTES_OWNER_TOKEN`. Do not commit it or put it in a frontend build variable. Enter the same value in the app's Voice settings. The browser stores it in `sessionStorage` for the tab session and sends it in `StartTranscription` over TLS.
+The backend requires an owner access token before it will accept a transcription session. Generate a random value of at least 32 characters locally and configure it as the Fly secret `NOTES123_OWNER_TOKEN`. Do not commit it or put it in a frontend build variable. Enter the same value in the app's Voice settings. The browser stores it in `sessionStorage` for the tab session and sends it in `StartTranscription` over TLS.
 
 The backend also requires the Cloudflare AI Gateway account ID and gateway name, or a custom secure WebSocket URL. The owner's Cloudflare API token is entered separately in Voice settings and is forwarded to Cloudflare only in the server-side authorization header.
 
@@ -43,7 +43,7 @@ Example local environment names are listed in `.env.example`. The example file c
 
 ### Required backend environment
 
-- `QUICKNOTES_OWNER_TOKEN`: owner-only bearer token (at least 32 characters); configure as a Fly secret.
+- `NOTES123_OWNER_TOKEN`: owner-only bearer token (at least 32 characters); configure as a Fly secret.
 - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare account ID.
 - `CLOUDFLARE_AI_GATEWAY_NAME`: AI Gateway name.
 - `CLOUDFLARE_WEBSOCKET_URL`: optional custom `wss://` endpoint; if set, it overrides the generated URL.
@@ -52,7 +52,7 @@ The API limits concurrent sessions, connection attempts per original client IP (
 
 ## Fly.io deployment
 
-The API uses `Dockerfile` and `fly.toml`. Configure `QUICKNOTES_OWNER_TOKEN` as a Fly secret before the first deploy; the deployment helper does not create or print secrets.
+The API uses `Dockerfile` and `fly.toml` (app `api-123notes-now-master-fly`). Configure `NOTES123_OWNER_TOKEN` as a Fly secret before the first deploy; the deployment helper does not create or print secrets.
 
 Inspect the deployment plan without changing Fly resources:
 
