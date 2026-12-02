@@ -1,5 +1,5 @@
 app = "api-123notes-now-master-fly"
-primary_region = "yyc"
+primary_region = "sin"
 
 [build]
   dockerfile = "Dockerfile"
