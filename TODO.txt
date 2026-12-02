@@ -1,0 +1,72 @@
+123notes.now BACKEND (QuickNotesSecondary) - TODO
+=================================================
+Read DETAILS-HOWTO.txt in this repo FIRST. Then the frontend repo's TODO.txt:
+its section A lists the QUESTIONS YOU MUST ASK THE OWNER (product name, login
+method, admin panel, costs, their computer). Do not start B2-B4 below before the
+owner has answered them.
+
+STATE WHEN HANDED OVER (2026-12-02)
+- Stateless Rust WebSocket server on endpoint-libs 4.4 / nagoya / nago-wss.
+  fmt, clippy, 31 tests and the release build pass.
+- It was deployed once on the previous developer's Fly account (app
+  api-123notes-now-master-fly, region sin) and answered requests. That app has
+  been SHUT DOWN and that account is NOT available to you.
+- Voice was never tested end to end: no Cloudflare account was configured.
+- Auth today = one shared owner token (NOTES123_OWNER_TOKEN) that every user
+  must type into the app, plus a Cloudflare token typed by the user. This is a
+  stop-gap for a one-person demo, NOT suitable for real users.
+
+B1. Deploy on the owner's accounts (DETAILS-HOWTO.txt sections 2 and 4).
+    - New Fly app name + region in fly.toml; secrets; fly deploy.
+    - Owner's Cloudflare Account ID + AI Gateway name as Fly secrets.
+    - Tell the frontend (PUBLIC_TRANSCRIPTION_WS_URL + Bunny CSP connect-src).
+    Done when: the app connects, and a short voice recording ends up as text in
+    a note (frontend TODO B5).
+
+B2. Real login (after the owner answers frontend TODO A2: Google or Auth0).
+    - Add an endpoint (in config/*.ron, then regenerate) such as
+      Authenticate {id_token} -> {user_id, email, is_admin}; every other endpoint
+      then requires an authenticated connection. Use endpoint-libs' auth hooks /
+      roles (see how api.support.cafe handles roles and its admission hooks).
+    - Verify the token on the server: fetch the provider's JWKS (Google:
+      https://www.googleapis.com/oauth2/v3/certs ; Auth0:
+      https://<tenant>/.well-known/jwks.json), cache the keys, check signature,
+      issuer, audience (your client ID / Auth0 API audience) and expiry.
+      Use the house HTTP client (nago-http) for fetching; ask the owner before
+      adding any JWT crate, and prefer a small, well-known one.
+    - Settings via Fly secrets: AUTH_PROVIDER, AUTH_CLIENT_ID / AUTH_AUDIENCE,
+      AUTH_ISSUER, ADMIN_EMAILS (comma list).
+    - Remove NOTES123_OWNER_TOKEN once login works.
+
+B3. Server-held voice credentials (recommended; confirm with the owner, A3).
+    - Keep the Cloudflare API token as a Fly secret (CLOUDFLARE_API_TOKEN) and
+      stop taking it from the browser. StartTranscription then takes no tokens;
+      it checks that the logged-in user is allowed to use voice.
+    - Per-user limits from the admin answers (minutes per day, max length).
+
+B4. Admin endpoints (after the owner answers frontend TODO A3).
+    - Only users in ADMIN_EMAILS (or an admin role) may call them; enforce on the
+      server, never only in the UI.
+    - Typical set, adjust to the answers: ListUsers, BlockUser/UnblockUser,
+      DeleteUser, GetVoiceUsage, SetVoiceEnabled, SetVoiceLimits, ListAdminActions.
+    - These need storage (users, usage, settings). The house choice is
+      WorkTable (https://crates.io/crates/worktable), as used by api.support.cafe
+      (see its docs/worktable-schema-and-deploy.md). Persistent data on Fly needs
+      a Fly volume (fly volumes create) mounted into the app, and a backup plan.
+      Explain to the owner that this makes the service stateful (backups, data
+      migrations) and confirm before building it.
+    - If the owner wants notes on the server (frontend TODO A2), that is a
+      further storage design: plan it with them first.
+
+B5. Hardening after login exists.
+    - Raise MAX_CONCURRENT_SESSIONS (src/config.rs, now 4) to fit real usage.
+    - Per-user rate limits instead of only per-IP.
+    - Logging: never log tokens or audio/transcript text.
+
+B6. endpoint-gen 1.17 dependency (see DETAILS-HOWTO.txt 2E).
+    - If crates.io has no endpoint-gen >= 1.17, the API cannot be regenerated.
+      Tell the owner it must be published by the original developer
+      (repo pathscale/EndpointGen) before B2/B4 can change the API.
+
+B7. Optional: GitHub Actions deploy to Fly on push to main (DETAILS-HOWTO.txt
+    section 4, last paragraph). Ask the owner first.

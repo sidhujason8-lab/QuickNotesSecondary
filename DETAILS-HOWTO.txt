@@ -1,0 +1,167 @@
+123notes.now BACKEND (QuickNotesSecondary) - DETAILS-HOWTO
+=========================================================
+Read this whole file before you touch anything. Then read TODO.txt.
+The frontend lives in QuickNotesProtoType, with its own DETAILS-HOWTO.txt and
+TODO.txt. Read those too; section 0 and the hard rules there apply here as well.
+
+"123notes.now" is a PLACEHOLDER name. Ask the owner for the real one.
+
+
+0. WHO YOU ARE WORKING FOR
+--------------------------
+The new owner is NOT technical but must make the product decisions (login
+method, admin panel, costs). Explain choices in plain words, recommend one and
+say why, and help them choose well. Never ask them to paste secrets into a chat:
+walk them through entering secrets directly into Fly.io / GitHub / their
+password manager.
+
+
+1. HARD RULES (do not break these)
+----------------------------------
+1. DO NOT SWAP THE STACK. This server is Rust with the PathScale "house" crates:
+     endpoint-libs (WebSocket RPC server, ^4.4)   https://crates.io/crates/endpoint-libs
+     nagoya       (async runtime)                  https://crates.io/crates/nagoya
+     nago-wss     (outbound WebSocket client)      https://crates.io/crates/nago-wss
+     nago-rustls  (TLS)
+     endpoint-gen (generates the API code from config/*.ron)
+   Do NOT add axum, actix, warp, tokio, tokio-tungstenite, hyper, or rewrite it
+   in Node/Python/Go. If a house crate truly cannot do something, STOP and tell
+   the owner what is missing; do not swap it out. The reference service built the
+   same way is https://github.com/pathscale/api.support.cafe - copy its patterns.
+2. The API is defined in config/*.ron and GENERATED into src/codegen/model.rs and
+   docs/ by scripts/regenerate_endpoints.sh. Never hand-edit generated files.
+   After regenerating, copy docs/services.json into the frontend repo at
+   frontend/docs/services.json (the frontend reads it).
+3. IF SOMETHING IS IMPOSSIBLE, SAY SO (e.g. a tool that does not run on the
+   owner's Windows machine). If it just needs a port or bug fix, tell the owner
+   and ASK before heavy work; just do small fixes.
+4. Never commit Cargo.lock (it is in .gitignore). No Python/Perl tooling.
+5. Git: rebase only, no merge commits, never force-push published history.
+6. Secrets only in Fly secrets. Never in the repo, the Docker image or logs.
+7. Do not install a different Rust toolchain than stable from rustup.
+8. Every change: cargo fmt --check, cargo clippy --all-targets -- -D warnings,
+   cargo test, cargo build --release must all pass before you deploy.
+
+
+2. CRITICAL THINGS TO SET UP FIRST (before ANY other work)
+----------------------------------------------------------
+The previous developer's Fly.io, Cloudflare and GitHub accounts are NOT
+available. The OWNER must create their own. Do these first, in order, and
+check each works.
+
+[ ] A. GitHub: owner has admin rights on this repo (or their own fork/transfer).
+       Install GitHub CLI, run: gh auth login
+[ ] B. Rust stable via rustup (https://rustup.rs). Windows: the MSVC build tools
+       rustup asks for are required. Check: cargo --version
+[ ] C. Fly.io CLI "flyctl" - CRITICAL, it is how the server is deployed.
+       Install: https://fly.io/docs/flyctl/install/  (Windows: the PowerShell
+       command on that page). The owner creates a Fly.io account and adds a
+       payment method; then on the owner's machine: fly auth login
+       Check: fly auth whoami
+[ ] D. Cloudflare account - CRITICAL for voice (speech-to-text). Owner signs up at
+       cloudflare.com, then (guide them in the dashboard):
+         1. Note the Account ID (right sidebar of the account home page).
+         2. AI > AI Gateway > Create Gateway; note its name. Turn OFF "collect
+            logs / payloads" for privacy (the server also asks for that).
+         3. My Profile > API Tokens > Create Token with permission
+            "Workers AI: Read" (and AI Gateway Run if offered) for this account.
+            This token is a SECRET (see TODO about where it should live).
+       Speech-to-text uses Workers AI model @cf/deepgram/nova-3, billed by
+       Cloudflare per audio minute.
+[ ] E. endpoint-gen (only needed when you change the API in config/*.ron):
+       cargo install endpoint-gen
+       IMPORTANT: this repo needs endpoint-gen 1.17.0 or newer (the first version
+       that supports endpoint-libs 4). At hand-over, 1.17.0 existed only in the
+       original developer's checkout. Check: endpoint-gen --version. If crates.io
+       only has <=1.16, tell the owner: the API cannot be regenerated until the
+       original developer publishes endpoint-gen 1.17 (pathscale/EndpointGen).
+       The generated files are committed, so building and deploying still works.
+       scripts/regenerate_endpoints.sh is a bash script: on Windows run it from
+       Git Bash or WSL, or run its single endpoint-gen command by hand.
+[ ] F. Docker is NOT needed: fly deploy builds the image on Fly's builders
+       (--remote-only).
+
+
+3. WHAT THIS SERVER IS
+----------------------
+A stateless WebSocket service for voice transcription. It stores nothing: no
+database, no notes, no users (yet).
+API (config/schema_lists/010_transcription/011_transcription_api.ron):
+  10001 StartTranscription {owner_token, cloudflare_token} -> {started}
+        then streams TranscriptEvent {text, is_final} frames to the browser
+  10002 SendAudio {pcm: bytes, 16 kHz mono signed 16-bit little-endian} -> {accepted}
+  10003 StopTranscription {} -> {stopped}
+Flow: browser -> this server -> Cloudflare AI Gateway realtime WebSocket
+(Deepgram Nova-3) -> transcripts back to the browser.
+Limits (src/config.rs, src/admission.rs): 4 concurrent sessions in total,
+10 connection attempts per IP per minute (uses Fly's Fly-Client-IP header when
+running on Fly), 64 KB max audio frame, 16 KB max control message, plus a
+maximum session duration.
+Settings (environment variables; on Fly they are SECRETS):
+  NOTES123_OWNER_TOKEN        required for voice; >= 32 random characters.
+                              Today every user must type it into the app's
+                              Voice settings. Replace this with real login (TODO).
+  CLOUDFLARE_ACCOUNT_ID       required for voice
+  CLOUDFLARE_AI_GATEWAY_NAME  required for voice
+  CLOUDFLARE_WEBSOCKET_URL    optional override, must start with wss://
+  BIND_ADDRESS / PORT         set in fly.toml (0.0.0.0 / 8080)
+The server starts without the Cloudflare values; voice then answers
+"transcription_not_configured".
+
+Files:
+  src/main.rs          starts the endpoint-libs WebsocketServer under nagoya
+  src/handlers/        one file per endpoint
+  src/session.rs       per-connection Cloudflare upstream (nago-wss)
+  src/admission.rs     connection limits
+  src/config.rs        environment settings
+  config/              API definition (RON) - edit this, then regenerate
+  src/codegen/, docs/  GENERATED
+  fly.toml, Dockerfile Fly deployment
+  scripts/deploy-api.ts  Bun helper that prints/run the fly deploy command
+
+
+4. HOW TO DEPLOY TO FLY.IO (owner's account)
+--------------------------------------------
+Fly app names are globally unique: the old name "api-123notes-now-master-fly"
+belongs to the previous developer's account. Pick a new one.
+1. Choose the app name (e.g. api-<product>-prod) and a region near the users
+   (fly platform regions; the original used "sin" = Singapore).
+2. Edit fly.toml: app = "<new-name>", primary_region = "<region>". Commit it.
+3. Create the app:            fly apps create <new-name>
+4. Set the secrets (the owner types the values when prompted, or you generate
+   the owner token locally and set it directly - never print it into chat):
+     fly secrets set -a <new-name> NOTES123_OWNER_TOKEN=<64 random chars> \
+       CLOUDFLARE_ACCOUNT_ID=<id> CLOUDFLARE_AI_GATEWAY_NAME=<gateway>
+   Generate a token e.g. with: openssl rand -base64 48
+   (Windows PowerShell: [Convert]::ToBase64String((1..48|%{Get-Random -Max 256})))
+   The owner must store the owner token in their password manager: they need it
+   to use voice until real login replaces it.
+5. Deploy:                    fly deploy -a <new-name> --remote-only --ha=false
+6. Check: fly status -a <new-name>   and   fly logs -a <new-name>
+   The service is at wss://<new-name>.fly.dev/
+7. Tell the frontend about it: set the frontend repo's GitHub variable
+   PUBLIC_TRANSCRIPTION_WS_URL=wss://<new-name>.fly.dev and update the Bunny CSP
+   edge rule's connect-src (frontend DETAILS-HOWTO.txt sections 4 and 5), then
+   redeploy the frontend.
+8. Cost control: fly.toml has auto_stop_machines = "stop" and
+   min_machines_running = 0, so the machine sleeps when idle. To switch the
+   service off completely: fly scale count 0 -a <new-name>
+   To switch it back on: fly scale count 1 -a <new-name>
+Automatic deploys from GitHub (optional, recommended later): create a deploy
+token (fly tokens create deploy -a <new-name>), store it as the repo secret
+FLY_API_TOKEN, and add a workflow that runs flyctl deploy --remote-only on push
+to main. Ask the owner first.
+
+
+5. HOW TO BUILD AND TEST
+------------------------
+  cargo fmt --check
+  cargo clippy --all-targets -- -D warnings
+  cargo test
+  cargo build --release
+  cargo tree -d      (must not show two versions of endpoint-libs/nagoya/nago-*)
+Run locally: set the environment variables above, then cargo run --release.
+The frontend's dev build can point at it with
+PUBLIC_TRANSCRIPTION_WS_URL=ws://localhost:8080 (ws:// is only allowed for localhost).
+Known: an earlier Linux build failure came from an old ekostd crate; ekostd 0.2.15
+fixed it. If "cannot find value EFAULT in libc" ever appears, run cargo update.
