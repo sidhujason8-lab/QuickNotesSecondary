@@ -5,10 +5,20 @@ edition = "2024"
 publish = false
 
 [dependencies]
-axum = { version = "0.8", features = ["ws"] }
-futures-util = "0.3"
+async-trait = "^0.1"
+endpoint-libs = { version = "^3", features = ["ws", "ws-http1"] }
+eyre = "^0.6"
+nago-rustls = "^0.2"
+nago-wss = "0.3"
+nagoya = { version = "^0.1", features = ["reactor"] }
+num-derive = "^0.5"
+num-traits = "^0.2"
+psc-nanoid = "^3.2"
+rustls = { version = "^0.23", default-features = false, features = ["ring"] }
+secrecy = "^0.10.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
-tokio-tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }
-zeroize = "1"
+strum = "^0.28"
+strum_macros = "^0.28"
+subtle = "^2.6"
+tracing = "^0.1"

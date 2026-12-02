@@ -1,0 +1,22 @@
+#![enable(unwrap_newtypes)]
+#![enable(unwrap_variant_newtypes)]
+
+Config(
+    definition: EnumList(
+        config: (worktable_support: false),
+        enum_elements: [
+            EnumElement(
+                inner: Enum(
+                    name: "UserRole",
+                    variants: [
+                        EnumVariant(
+                            name: "Public",
+                            value: 0,
+                            description: "Unauthenticated",
+                        ),
+                    ],
+                ),
+            ),
+        ],
+    ),
+)

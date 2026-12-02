@@ -1,0 +1,19 @@
+#![enable(unwrap_newtypes)]
+#![enable(unwrap_variant_newtypes)]
+
+Config(
+    definition: StructList(
+        config: (snake_case_fields: true, worktable_support: false),
+        struct_elements: [
+            StructElement(
+                inner: Struct(
+                    name: "TranscriptEvent",
+                    fields: [
+                        Field(name: "text", ty: String),
+                        Field(name: "is_final", ty: Boolean),
+                    ],
+                ),
+            ),
+        ],
+    ),
+)

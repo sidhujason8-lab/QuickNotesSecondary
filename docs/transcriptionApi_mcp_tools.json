@@ -1,0 +1,94 @@
+{
+  "tools": [
+    {
+      "code": 10001,
+      "description": "Authenticate with the owner access token and Cloudflare token, open an upstream live transcription session, and stream TranscriptEvent frames as speech is recognized.",
+      "frontendFacing": true,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cloudflareToken": {
+            "type": "string"
+          },
+          "ownerToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ownerToken",
+          "cloudflareToken"
+        ],
+        "type": "object"
+      },
+      "name": "start_transcription",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "started": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "started"
+        ],
+        "type": "object"
+      },
+      "streaming": true
+    },
+    {
+      "code": 10002,
+      "description": "Send a chunk of 16 kHz mono signed 16-bit little-endian PCM audio bytes to the active transcription session.",
+      "frontendFacing": true,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "pcm": {
+            "contentEncoding": "base64",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pcm"
+        ],
+        "type": "object"
+      },
+      "name": "send_audio",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "code": 10003,
+      "description": "Stop the active transcription session and close the upstream transcription stream.",
+      "frontendFacing": true,
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "name": "stop_transcription",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "stopped": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stopped"
+        ],
+        "type": "object"
+      }
+    }
+  ]
+}

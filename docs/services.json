@@ -1,0 +1,315 @@
+{
+  "enums": [
+    {
+      "Enum": {
+        "name": "UserRole",
+        "variants": [
+          {
+            "description": "Unauthenticated",
+            "name": "Public",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "Enum": {
+        "name": "ErrorCode",
+        "variants": [
+          {
+            "description": "Bad request",
+            "name": "BadRequest",
+            "value": 100400
+          },
+          {
+            "description": "Authentication is required",
+            "name": "Unauthorized",
+            "value": 100401
+          },
+          {
+            "description": "Payment is required",
+            "name": "PaymentRequired",
+            "value": 100402
+          },
+          {
+            "description": "Access is forbidden",
+            "name": "Forbidden",
+            "value": 100403
+          },
+          {
+            "description": "Resource was not found",
+            "name": "NotFound",
+            "value": 100404
+          },
+          {
+            "description": "Method is not allowed",
+            "name": "MethodNotAllowed",
+            "value": 100405
+          },
+          {
+            "description": "Response format is not acceptable",
+            "name": "NotAcceptable",
+            "value": 100406
+          },
+          {
+            "description": "Proxy authentication is required",
+            "name": "ProxyAuthenticationRequired",
+            "value": 100407
+          },
+          {
+            "description": "Request timed out",
+            "name": "RequestTimeout",
+            "value": 100408
+          },
+          {
+            "description": "Request conflicts with current state",
+            "name": "Conflict",
+            "value": 100409
+          },
+          {
+            "description": "Resource is gone",
+            "name": "Gone",
+            "value": 100410
+          },
+          {
+            "description": "Content length is required",
+            "name": "LengthRequired",
+            "value": 100411
+          },
+          {
+            "description": "Precondition failed",
+            "name": "PreconditionFailed",
+            "value": 100412
+          },
+          {
+            "description": "Payload is too large",
+            "name": "PayloadTooLarge",
+            "value": 100413
+          },
+          {
+            "description": "URI is too long",
+            "name": "UriTooLong",
+            "value": 100414
+          },
+          {
+            "description": "Media type is unsupported",
+            "name": "UnsupportedMediaType",
+            "value": 100415
+          },
+          {
+            "description": "Requested range cannot be satisfied",
+            "name": "RangeNotSatisfiable",
+            "value": 100416
+          },
+          {
+            "description": "Expectation failed",
+            "name": "ExpectationFailed",
+            "value": 100417
+          },
+          {
+            "description": "I'm a teapot",
+            "name": "ImATeapot",
+            "value": 100418
+          },
+          {
+            "description": "Request was misdirected",
+            "name": "MisdirectedRequest",
+            "value": 100421
+          },
+          {
+            "description": "Entity could not be processed",
+            "name": "UnprocessableEntity",
+            "value": 100422
+          },
+          {
+            "description": "Resource is locked",
+            "name": "Locked",
+            "value": 100423
+          },
+          {
+            "description": "Dependency failed",
+            "name": "FailedDependency",
+            "value": 100424
+          },
+          {
+            "description": "Request must be upgraded",
+            "name": "UpgradeRequired",
+            "value": 100426
+          },
+          {
+            "description": "Precondition is required",
+            "name": "PreconditionRequired",
+            "value": 100428
+          },
+          {
+            "description": "Too many requests",
+            "name": "TooManyRequests",
+            "value": 100429
+          },
+          {
+            "description": "Request header fields are too large",
+            "name": "RequestHeaderFieldsTooLarge",
+            "value": 100431
+          },
+          {
+            "description": "Unavailable for legal reasons",
+            "name": "UnavailableForLegalReasons",
+            "value": 100451
+          },
+          {
+            "description": "Internal server error",
+            "name": "InternalError",
+            "value": 100500
+          },
+          {
+            "description": "Endpoint is not implemented",
+            "name": "NotImplemented",
+            "value": 100501
+          },
+          {
+            "description": "Bad gateway",
+            "name": "BadGateway",
+            "value": 100502
+          },
+          {
+            "description": "Service is unavailable",
+            "name": "ServiceUnavailable",
+            "value": 100503
+          },
+          {
+            "description": "Gateway timed out",
+            "name": "GatewayTimeout",
+            "value": 100504
+          },
+          {
+            "description": "HTTP version is not supported",
+            "name": "HttpVersionNotSupported",
+            "value": 100505
+          },
+          {
+            "description": "Content negotiation variant problem",
+            "name": "VariantAlsoNegotiates",
+            "value": 100506
+          },
+          {
+            "description": "Insufficient storage",
+            "name": "InsufficientStorage",
+            "value": 100507
+          },
+          {
+            "description": "Loop was detected",
+            "name": "LoopDetected",
+            "value": 100508
+          },
+          {
+            "description": "Request must be extended",
+            "name": "NotExtended",
+            "value": 100510
+          },
+          {
+            "description": "Network authentication is required",
+            "name": "NetworkAuthenticationRequired",
+            "value": 100511
+          }
+        ]
+      }
+    }
+  ],
+  "services": [
+    {
+      "endpoints": [
+        {
+          "code": 10001,
+          "description": "Authenticate with the owner access token and Cloudflare token, open an upstream live transcription session, and stream TranscriptEvent frames as speech is recognized.",
+          "errors": [],
+          "json_schema": null,
+          "name": "StartTranscription",
+          "parameters": [
+            {
+              "name": "ownerToken",
+              "ty": "String"
+            },
+            {
+              "name": "cloudflareToken",
+              "ty": "String"
+            }
+          ],
+          "returns": [
+            {
+              "name": "started",
+              "ty": "Boolean"
+            }
+          ],
+          "roles": [
+            "UserRole::Public"
+          ],
+          "stream_response": {
+            "StructTable": {
+              "struct_ref": "TranscriptEvent"
+            }
+          }
+        },
+        {
+          "code": 10002,
+          "description": "Send a chunk of 16 kHz mono signed 16-bit little-endian PCM audio bytes to the active transcription session.",
+          "errors": [],
+          "json_schema": null,
+          "name": "SendAudio",
+          "parameters": [
+            {
+              "name": "pcm",
+              "ty": "Bytea"
+            }
+          ],
+          "returns": [
+            {
+              "name": "accepted",
+              "ty": "Boolean"
+            }
+          ],
+          "roles": [
+            "UserRole::Public"
+          ],
+          "stream_response": null
+        },
+        {
+          "code": 10003,
+          "description": "Stop the active transcription session and close the upstream transcription stream.",
+          "errors": [],
+          "json_schema": null,
+          "name": "StopTranscription",
+          "parameters": [],
+          "returns": [
+            {
+              "name": "stopped",
+              "ty": "Boolean"
+            }
+          ],
+          "roles": [
+            "UserRole::Public"
+          ],
+          "stream_response": null
+        }
+      ],
+      "id": 1,
+      "name": "transcriptionApi"
+    }
+  ],
+  "structs": [
+    {
+      "Struct": {
+        "fields": [
+          {
+            "name": "text",
+            "ty": "String"
+          },
+          {
+            "name": "isFinal",
+            "ty": "Boolean"
+          }
+        ],
+        "name": "TranscriptEvent"
+      }
+    }
+  ]
+}

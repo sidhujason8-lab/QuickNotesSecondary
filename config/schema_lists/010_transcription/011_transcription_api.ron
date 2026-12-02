@@ -1,0 +1,57 @@
+#![enable(unwrap_newtypes)]
+#![enable(unwrap_variant_newtypes)]
+
+Config(
+    definition: EndpointSchemaList(
+        service_name: "transcriptionApi",
+        service_id: 1,
+        config: (snake_case_fields: true),
+        endpoints: [
+            EndpointSchemaElement(
+                frontend_facing: true,
+                schema: (
+                    name: "StartTranscription",
+                    code: 10001,
+                    description: "Authenticate with the owner access token and Cloudflare token, open an upstream live transcription session, and stream TranscriptEvent frames as speech is recognized.",
+                    parameters: [
+                        Field(name: "owner_token", ty: String),
+                        Field(name: "cloudflare_token", ty: String),
+                    ],
+                    returns: [
+                        Field(name: "started", ty: Boolean),
+                    ],
+                    stream_response: Some(StructTable(struct_ref: "TranscriptEvent")),
+                    roles: ["UserRole::Public"],
+                ),
+            ),
+            EndpointSchemaElement(
+                frontend_facing: true,
+                schema: (
+                    name: "SendAudio",
+                    code: 10002,
+                    description: "Send a chunk of 16 kHz mono signed 16-bit little-endian PCM audio bytes to the active transcription session.",
+                    parameters: [
+                        Field(name: "pcm", ty: Bytea),
+                    ],
+                    returns: [
+                        Field(name: "accepted", ty: Boolean),
+                    ],
+                    roles: ["UserRole::Public"],
+                ),
+            ),
+            EndpointSchemaElement(
+                frontend_facing: true,
+                schema: (
+                    name: "StopTranscription",
+                    code: 10003,
+                    description: "Stop the active transcription session and close the upstream transcription stream.",
+                    parameters: [],
+                    returns: [
+                        Field(name: "stopped", ty: Boolean),
+                    ],
+                    roles: ["UserRole::Public"],
+                ),
+            ),
+        ],
+    ),
+)

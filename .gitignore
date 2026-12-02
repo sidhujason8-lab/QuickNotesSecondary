@@ -1,4 +1,5 @@
 /target/
+/generated/
 Cargo.lock
 node_modules/
 bun.lock
