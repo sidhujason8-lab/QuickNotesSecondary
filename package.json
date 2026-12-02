@@ -1,0 +1,12 @@
+{
+  "name": "quick-notes-api",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "engines": {
+    "bun": ">=1.4.4"
+  },
+  "scripts": {
+    "deploy:api": "bun run scripts/deploy-api.ts"
+  }
+}
